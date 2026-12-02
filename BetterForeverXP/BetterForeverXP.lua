@@ -4,6 +4,7 @@ local defaults = {
     enabled = true, locked = false,
     point = "BOTTOM", relativePoint = "BOTTOM", x = 0, y = 155,
     width = 1100, height = 16, scale = 1,
+    barOpacity = 100, textOpacity = 100,
     numberFormat = "short", hideBlizzard = true, showMidpointMarker = true,
     showQuestPreview = true, enableReputation = true, trackInstanceXP = true,
     showBarIdentity = true, showBarProgress = true, showBarPercent = true,
@@ -35,6 +36,12 @@ local levelClockLast = GetTime()
 
 local function Print(message)
     DEFAULT_CHAT_FRAME:AddMessage("|cff70d6ffBetter Forever XP:|r " .. tostring(message))
+end
+
+-- Percentages match the Settings sliders; reject invalid saved or input values.
+local function NormalizeOpacity(value)
+    if type(value) ~= "number" or value ~= value or value < 10 or value > 100 then return nil end
+    return math.floor(value / 5 + 0.5) * 5
 end
 
 local function MergeDefaults(target, source)
@@ -767,6 +774,8 @@ local function CreateBar()
 
     -- A separate child frame keeps every label above both status-bar fills.
     textLayer = CreateFrame("Frame", nil, bar)
+    -- Keep inline labels and their scrims independent of the bar artwork.
+    textLayer:SetIgnoreParentAlpha(true)
     textLayer:SetAllPoints(); textLayer:SetFrameLevel(bar:GetFrameLevel() + 10); textLayer:EnableMouse(false)
     UpdateTextVisibility()
     leftText, centerText, rightText = MakeLabel(textLayer, "LEFT"), MakeLabel(textLayer, "CENTER"), MakeLabel(textLayer, "RIGHT")
@@ -1078,8 +1087,14 @@ local function RenderCustomText(fields)
     end
 end
 
+local function ApplyOpacity()
+    bar:SetAlpha(db.barOpacity / 100)
+    textLayer:SetAlpha(db.textOpacity / 100)
+end
+
 local function ApplyLayout()
     CreateBar(); bar:SetScale(db.scale); bar:SetSize(db.width, db.height)
+    ApplyOpacity()
     midpointMarker:SetShown(db.showMidpointMarker)
     UpdateTextVisibility()
     bar:ClearAllPoints(); bar:SetPoint(db.point, UIParent, db.relativePoint, db.x, db.y)
@@ -1626,6 +1641,11 @@ local function SetSetting(key, value)
         if type(value) ~= "number" or value < 0.5 or value > 3 then return false end
         db.scale = math.floor(value * 100 + 0.5) / 100
         ApplyLayout(); UpdateBar()
+    elseif key == "barOpacity" or key == "textOpacity" then
+        local opacity = NormalizeOpacity(value)
+        if not opacity then return false end
+        db[key] = opacity
+        ApplyOpacity()
     elseif key == "locked" or key == "enabled" or key == "hideBlizzard" or key == "showMidpointMarker" or key == "showQuestPreview" or key == "enableReputation" or key == "trackInstanceXP" then
         if type(value) ~= "boolean" then return false end
         db[key] = value
@@ -1674,6 +1694,7 @@ addon.ResetAll = function()
     db.trackInstanceXP = defaults.trackInstanceXP
     if charDB then charDB.progressMode = "xp" end
     db.textMode = defaults.textMode
+    db.barOpacity, db.textOpacity = defaults.barOpacity, defaults.textOpacity
     for _, key in ipairs(addon.InlineFieldSettings) do db[key] = defaults[key] end
     UpdateTextVisibility()
     ResetPosition()
@@ -1736,6 +1757,8 @@ eventFrame:SetScript("OnEvent", function(_, event, arg1)
         BetterForeverXPDB.showBarText = nil
         BetterForeverXPDB.hoverTextOnly = nil
         MergeDefaults(BetterForeverXPDB, defaults); db = BetterForeverXPDB
+        db.barOpacity = NormalizeOpacity(db.barOpacity) or defaults.barOpacity
+        db.textOpacity = NormalizeOpacity(db.textOpacity) or defaults.textOpacity
         for _, key in ipairs(addon.InlineFieldSettings) do
             if type(db[key]) ~= "boolean" then db[key] = defaults[key] end
         end
