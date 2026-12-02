@@ -19,7 +19,7 @@ local bar, fill, restedFill, spark, fillSheen, fillShade, questPreview
 local resizeHandles = {}
 local restedEndMarker
 local midpointMarker
-local textLayer
+local artworkLayer, textLayer
 local tickLayer, tickMarks = nil, {}
 local tubeRim, tubeBackground, endCapCuts, capPaints = nil, nil, {}, {}
 local leftText, centerText, rightText
@@ -590,16 +590,23 @@ local function CreateBar()
     bar:SetClampedToScreen(true); bar:SetMovable(true); bar:EnableMouse(true)
     bar:RegisterForDrag("LeftButton"); bar:SetFrameStrata("MEDIUM")
 
+    -- Sibling render layers preserve UIParent alpha, scale and visibility.
+    -- The root remains fully interactive; resize affordances stay readable.
+    artworkLayer = CreateFrame("Frame", nil, bar)
+    artworkLayer:SetAllPoints(bar)
+    artworkLayer:SetFrameLevel(bar:GetFrameLevel())
+    artworkLayer:EnableMouse(false)
+
     -- A shallow vertical gradient gives the empty track some depth while
     -- keeping its original dark, readable appearance.
-    tubeBackground = MakeTexture(bar, "BACKGROUND", 1, 1, 1, 1)
+    tubeBackground = MakeTexture(artworkLayer, "BACKGROUND", 1, 1, 1, 1)
     if not ApplyVerticalGradient(tubeBackground,
         {0.006, 0.012, 0.022, 0.98}, {0.055, 0.077, 0.12, 0.98}) then
         tubeBackground:SetColorTexture(0.012, 0.017, 0.025, 0.97)
     end
     -- The rounded track has no full-width background to leave square corners.
 
-    restedFill = CreateFrame("StatusBar", nil, bar)
+    restedFill = CreateFrame("StatusBar", nil, artworkLayer)
     -- Its horizontal anchors are assigned from TubeGeometry at layout time.
     -- The matching cap strips extend the earned/rested fill to the very ends.
     restedFill:SetStatusBarTexture("Interface\\Buttons\\WHITE8X8")
@@ -616,7 +623,7 @@ local function CreateBar()
     restedSheen:SetPoint("TOPRIGHT", restedFill:GetStatusBarTexture(), "TOPRIGHT")
     restedSheen:SetHeight(2)
 
-    fill = CreateFrame("StatusBar", nil, bar)
+    fill = CreateFrame("StatusBar", nil, artworkLayer)
     fill:SetAllPoints(restedFill); fill:SetStatusBarTexture("Interface\\Buttons\\WHITE8X8")
     fill:SetFrameLevel(bar:GetFrameLevel() + 2)
     ApplyTubeStatusColor(fill, earnedBlue.bottom, earnedBlue.top, earnedBlue.flat)
@@ -640,13 +647,13 @@ local function CreateBar()
 
     -- Complete both rounded ends with genuinely shaped track and fill
     -- columns. No opaque corner covers or unsupported alpha-mask APIs.
-    local capFillLayer = CreateFrame("Frame", nil, bar)
+    local capFillLayer = CreateFrame("Frame", nil, artworkLayer)
     capFillLayer:SetAllPoints(bar)
     capFillLayer:SetFrameLevel(bar:GetFrameLevel() + 3)
     capFillLayer:EnableMouse(false)
     for _, right in ipairs({false, true}) do
         for column = 0, MAX_CORNER_RADIUS - 1 do
-            local backgroundCap = MakeTexture(bar, "BACKGROUND", 1, 1, 1, 1)
+            local backgroundCap = MakeTexture(artworkLayer, "BACKGROUND", 1, 1, 1, 1)
             local paint = MakeTexture(capFillLayer, "ARTWORK", 1, 1, 1, 1)
             local topSheen = MakeTexture(capFillLayer, "OVERLAY", 0.55, 0.72, 1, 0.18)
             topSheen:SetPoint("TOPLEFT", paint, "TOPLEFT")
@@ -678,7 +685,7 @@ local function CreateBar()
     -- Add a restrained metal tube frame above the status-bar fills. Using a
     -- separate mouse-transparent frame keeps these lines visible on earned,
     -- rested, and empty sections without covering the XP text or 5% grooves.
-    tubeRim = CreateFrame("Frame", nil, bar)
+    tubeRim = CreateFrame("Frame", nil, artworkLayer)
     tubeRim:SetAllPoints(bar)
     tubeRim:SetFrameLevel(bar:GetFrameLevel() + 4)
     tubeRim:EnableMouse(false)
@@ -704,7 +711,7 @@ local function CreateBar()
     local innerBottomShade = MakeTexture(tubeRim, "OVERLAY", 0.00, 0.00, 0.00, 0.24)
     tubeRim.innerBottomShade = innerBottomShade
 
-    tickLayer = CreateFrame("Frame", nil, bar)
+    tickLayer = CreateFrame("Frame", nil, artworkLayer)
     tickLayer:SetAllPoints(); tickLayer:SetFrameLevel(bar:GetFrameLevel() + 5); tickLayer:EnableMouse(false)
     -- Each of the 19 segment boundaries is one recessed 3-physical-pixel
     -- groove with its silver/white reflection INSIDE the black core, not
@@ -723,7 +730,7 @@ local function CreateBar()
     end
     -- Draw only the curved metallic contour over each genuinely shaped end.
     -- No cap.cut overlays: the empty rounded corners stay transparent.
-    local endCapTrim = CreateFrame("Frame", nil, bar)
+    local endCapTrim = CreateFrame("Frame", nil, artworkLayer)
     endCapTrim:SetAllPoints(bar)
     endCapTrim:SetFrameLevel(bar:GetFrameLevel() + 7)
     endCapTrim:EnableMouse(false)
@@ -752,7 +759,7 @@ local function CreateBar()
     -- A native texture has a seamless silhouette at all UI scales; dozens of
     -- rotated rectangles produced a hollow-looking, misaligned chevron.
     -- Keep this decorative marker pinned to the exact center of the XP track.
-    midpointMarker = CreateFrame("Frame", nil, bar)
+    midpointMarker = CreateFrame("Frame", nil, artworkLayer)
     midpointMarker:SetSize(32, 32)
     -- Anchor the native artwork to the actual 50% divider, not an
     -- independently calculated position on the frame.
@@ -774,8 +781,6 @@ local function CreateBar()
 
     -- A separate child frame keeps every label above both status-bar fills.
     textLayer = CreateFrame("Frame", nil, bar)
-    -- Keep inline labels and their scrims independent of the bar artwork.
-    textLayer:SetIgnoreParentAlpha(true)
     textLayer:SetAllPoints(); textLayer:SetFrameLevel(bar:GetFrameLevel() + 10); textLayer:EnableMouse(false)
     UpdateTextVisibility()
     leftText, centerText, rightText = MakeLabel(textLayer, "LEFT"), MakeLabel(textLayer, "CENTER"), MakeLabel(textLayer, "RIGHT")
@@ -1088,7 +1093,7 @@ local function RenderCustomText(fields)
 end
 
 local function ApplyOpacity()
-    bar:SetAlpha(db.barOpacity / 100)
+    artworkLayer:SetAlpha(db.barOpacity / 100)
     textLayer:SetAlpha(db.textOpacity / 100)
 end
 
