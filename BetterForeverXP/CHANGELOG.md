@@ -7,6 +7,8 @@ By Dezolve Labs
 - Apply settings immediately, persist validated preferences, and restore both to 100% with Reset all defaults. Reset position & size leaves opacity unchanged.
 - Support XP and watched Reputation, all existing text modes, and unchanged detailed tooltips and resize affordances.
 
+- Preserve an explicit request to switch to Reputation when no faction is watched yet; the next valid watched faction selects Reputation without compromising the saved XP restoration guard.
+
 # Better Forever XP 2.8.1
 
 By Dezolve Labs
