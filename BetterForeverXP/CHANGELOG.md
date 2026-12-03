@@ -1,3 +1,12 @@
+# Better Forever XP 2.9.0
+
+By Dezolve Labs
+
+- Add independent Bar opacity and Text opacity sliders (10–100%, 5% steps) under Bar Appearance.
+- Separate artwork and inline text into sibling render layers, preserving root interaction and global UI alpha inheritance.
+- Apply settings immediately, persist validated preferences, and restore both to 100% with Reset all defaults. Reset position & size leaves opacity unchanged.
+- Support XP and watched Reputation, all existing text modes, and unchanged detailed tooltips and resize affordances.
+
 # Better Forever XP 2.8.1
 
 By Dezolve Labs
