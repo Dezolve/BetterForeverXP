@@ -61,6 +61,48 @@ fresh:Prime(nil)
 Equal(fresh:Observe(72), true, "new install selects tracked Reputation")
 Equal(fresh:Observe(72), false, "new install duplicate unchanged")
 
+-- Existing character with saved XP and no watched faction clicks the bar,
+-- sees the prompt, then selects a faction. First valid data is explicit intent.
+local requested = addon.NewWatchedSelection(true)
+requested:Prime(nil)
+requested:RequestReputation()
+Equal(requested:Observe(nil), false, "pending click survives nil update")
+Equal(requested:Observe(nil), false, "pending click survives repeated nil")
+Equal(requested:Observe(72), true, "first watched faction fulfills explicit request")
+Equal(requested:Observe(72), false, "request consumed only once")
+requested:Prime(72)
+Equal(requested:Observe(72), false, "manual XP return stays selected")
+Equal(requested:Observe(73), true, "later faction switch remains supported")
+
+-- World-entry priming must not swallow an explicit request.
+local primedRequest = addon.NewWatchedSelection(true)
+primedRequest:RequestReputation()
+primedRequest:Prime(72)
+Equal(primedRequest:Observe(72), true, "priming does not consume request")
+Equal(primedRequest:Observe(72), false, "primed request consumed")
+
+-- Cancelling on reset/disable prevents stale requests changing later mode.
+local cancelled = addon.NewWatchedSelection(true)
+cancelled:RequestReputation()
+cancelled:CancelRequest()
+Equal(cancelled:Observe(72), false, "cancelled request retains saved XP guard")
+Equal(cancelled:Observe(73), true, "later genuine faction change still works")
+
+-- No pending request survives a new tracker/session.
+local priorSession = addon.NewWatchedSelection(true)
+priorSession:RequestReputation()
+local newSession = addon.NewWatchedSelection(true)
+Equal(newSession:Observe(72), false, "relog does not retain pending click")
+
+-- A first valid selection following manual mode selection should not be
+-- mistaken for a faction change just because the earlier event was delayed.
+local manual = addon.NewWatchedSelection(false)
+manual:Prime(72)
+manual:CancelRequest()
+Equal(manual:Observe(72), false, "manual selection baselines current watcher")
+Equal(manual:Observe(nil), false, "manual selection can be cleared")
+Equal(manual:Observe(72), true, "recheck after manual selection")
+
 -- Exhaust all five toggle combinations at each layout breakpoint.
 local names = {"identity", "progress", "percent", "remaining", "counts"}
 local fields = {}
