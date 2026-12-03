@@ -81,6 +81,8 @@ if ($failures.Count -eq 0) {
     Assert-Condition ($options -match 'Choosing Show as Experience Bar') 'Settings must explain automatic switching when the tracked faction changes.'
 
     Assert-Condition ($lua -match 'local function SwitchBarMode') 'Missing XP / Reputation click switch.'
+    Assert-Condition ($lua -match 'if watchedSelection then watchedSelection:RequestReputation\(\) end\s+Print\("No watched faction') 'A failed Rep click must record explicit intent before the prompt.'
+    Assert-Condition ($lua -match 'watchedSelection:CancelRequest\(\)\s+watchedSelection:Prime\(WatchedFactionKey\(\)\)') 'Manual mode changes must clear pending intent and baseline the watcher.'
     Assert-Condition ($lua -match 'bar:SetScript\("OnMouseDown"') 'Mode switching needs mouse-down coordinates.'
     Assert-Condition ($lua -match 'not wasDragged') 'Dragging the bar must not toggle XP / Reputation.'
     Assert-Condition ($lua -match 'math[.]abs\(x - mouseDownX\) <= 6') 'Switching needs a cursor-motion threshold.'
