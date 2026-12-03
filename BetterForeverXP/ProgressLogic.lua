@@ -126,7 +126,18 @@ end
 -- Starting with no saved mode is treated as a first install, so a newly watched
 -- faction may opt into Rep immediately. Mode persistence remains in charDB.
 function addon.NewWatchedSelection(savedModeExists)
-    local tracker = { ready = false, key = nil }
+    local tracker = { ready = false, key = nil, requested = false }
+
+    -- An explicit click with no watched faction asks for the next valid
+    -- selection, even if it is the first populated value after login.
+    -- Keep this intent in memory only; it must not change relog behavior.
+    function tracker:RequestReputation()
+        self.requested = true
+    end
+
+    function tracker:CancelRequest()
+        self.requested = false
+    end
 
     function tracker:Prime(key)
         if key ~= nil then
@@ -136,6 +147,12 @@ function addon.NewWatchedSelection(savedModeExists)
     end
 
     function tracker:Observe(key)
+        if self.requested and key ~= nil then
+            self.requested = false
+            self.key = key
+            self.ready = true
+            return true
+        end
         if not self.ready then
             if key == nil then return false end
             self.key = key

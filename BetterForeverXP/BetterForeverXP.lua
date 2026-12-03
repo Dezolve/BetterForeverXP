@@ -574,10 +574,19 @@ local function SwitchBarMode()
     if displayedMode == "reputation" then
         -- No XP remains to select when the character is at level cap.
         if not XPAvailable() then return end
+        if watchedSelection then
+            watchedSelection:CancelRequest()
+            watchedSelection:Prime(WatchedFactionKey())
+        end
         charDB.progressMode = "xp"
     elseif GetWatchedReputation() then
+        if watchedSelection then
+            watchedSelection:CancelRequest()
+            watchedSelection:Prime(WatchedFactionKey())
+        end
         charDB.progressMode = "reputation"
     else
+        if watchedSelection then watchedSelection:RequestReputation() end
         Print("No watched faction. Select a faction to track in the Reputation panel first.")
         return
     end
@@ -1658,7 +1667,11 @@ local function SetSetting(key, value)
         elseif key == "enabled" then UpdateBar()
         elseif key == "showMidpointMarker" then midpointMarker:SetShown(value)
         elseif key == "trackInstanceXP" then SyncInstance(); UpdateBar()
-        elseif key == "showQuestPreview" or key == "enableReputation" then UpdateBar()
+        elseif key == "showQuestPreview" or key == "enableReputation" then
+            if key == "enableReputation" and not value and watchedSelection then
+                watchedSelection:CancelRequest()
+            end
+            UpdateBar()
         else ApplyDefaultBarVisibility() end
     elseif addon.IsInlineFieldSetting(key) then
         if type(value) ~= "boolean" then return false end
@@ -1698,6 +1711,10 @@ addon.ResetAll = function()
     db.enableReputation = defaults.enableReputation
     db.trackInstanceXP = defaults.trackInstanceXP
     if charDB then charDB.progressMode = "xp" end
+    if watchedSelection then
+        watchedSelection:CancelRequest()
+        watchedSelection:Prime(WatchedFactionKey())
+    end
     db.textMode = defaults.textMode
     db.barOpacity, db.textOpacity = defaults.barOpacity, defaults.textOpacity
     for _, key in ipairs(addon.InlineFieldSettings) do db[key] = defaults[key] end
