@@ -6,9 +6,15 @@
 
 Love the feel of the classic segmented experience bar, but want cleaner customization and more useful progress information? **Better Forever XP** brings back that familiar 20-segment look with a polished metallic tube, responsive labels, detailed tooltips, and a single bar that can also track your watched reputation.
 
+## New in 2.9.0 — Independent opacity controls
+
+Make the bar as subtle or prominent as you like. Open `/bfxp` or right-click the bar, then find **Bar opacity** and **Text opacity** under **Bar Appearance**. Each slider adjusts independently from 10% to 100%, so you can fade the bar while keeping the numbers readable.
+
+Works with XP and watched Reputation. Changes apply immediately and are saved; both sliders default to 100%, and the detailed hover tooltip remains unaffected.
+
 ## XP and Reputation. One beautiful bar.
 
-**New in 2.7.0:** Your progress bar now handles both experience and watched Reputation.
+Your progress bar handles both experience and watched Reputation.
 
 - **Left-click** the bar to switch between XP and your watched faction.
 - In WoW's Reputation panel, choose **Show as Experience Bar** for a faction to switch the addon automatically.
@@ -44,6 +50,7 @@ Session statistics survive `/reload`. The Reputation tooltip focuses on your wat
 Type **`/bfxp`** or **right-click the bar** to open the in-game Settings panel. Its clean, translucent, scrollable sections let you adjust:
 
 - Bar width (**300–1600 px**), height (**10–120 px**), and overall scale (**0.5–3×**)
+- Independent bar and text opacity (**10–100%** each)
 - Position, movement lock, and resize handles
 - XP/Reputation switching and completed quest XP preview
 - Midpoint marker, number formatting, and text visibility

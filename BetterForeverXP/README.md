@@ -4,6 +4,12 @@ By Dezolve Labs
 
 A standalone, classic-inspired low-profile XP and watched Reputation bar for WoW Forever.
 
+## New in 2.9.0 — Independent opacity controls
+
+Make the bar as subtle or prominent as you like. Open `/bfxp` or right-click the bar, then find **Bar opacity** and **Text opacity** under **Bar Appearance**. Each slider adjusts independently from 10% to 100%, so you can fade the bar while keeping the numbers readable.
+
+Works with XP and watched Reputation. Changes apply immediately and are saved; both sliders default to 100%, and the detailed hover tooltip remains unaffected.
+
 ## New in 2.8.0 — Instance XP Tracking
 
 - Tracks actual non-quest XP earned inside a dungeon or raid, the time spent inside, XP/hour, and equivalent progress bars. Quest turn-in rewards are excluded from the instance total and shown separately in the tooltip; ordinary XP progression is unchanged.
@@ -25,7 +31,7 @@ A standalone, classic-inspired low-profile XP and watched Reputation bar for WoW
 - Checking **Show as Experience Bar** for a faction in WoW's Reputation panel automatically switches the addon to that faction's standing. Earning reputation alone does not undo a manual switch back to XP.
 - The current mode is saved per character. Watched Reputation can be shown at level cap when XP is unavailable.
 - Native Blizzard standing hues, the familiar 20-segment metallic tube, and a Reputation-specific tooltip with faction progress.
-- Scrollable, translucent settings grouped by Display & Interaction, Text & Numbers, and Bar Dimensions, with Dezolve Labs attribution.
+- Scrollable, translucent settings grouped by Display & Interaction, Text & Numbers, Visible Information, and Bar Appearance, with Dezolve Labs attribution.
 - No Gold or Honor modes. All XP features, rested colors and quest preview remain intact.
 
 

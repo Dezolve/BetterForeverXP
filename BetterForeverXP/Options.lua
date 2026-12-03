@@ -185,7 +185,7 @@ function addon.InitializeOptions()
     scroll:SetPoint("BOTTOMRIGHT", panel, "BOTTOMRIGHT", -33, 8)
 
     content = CreateFrame("Frame", nil, scroll)
-    content:SetSize(572, 1180)
+    content:SetSize(572, 1326)
     scroll:SetScrollChild(content)
 
     Label(content, "Better Forever XP", 20, -17, "GameFontNormalLarge")
@@ -253,15 +253,17 @@ function addon.InitializeOptions()
     AddCheckbox("showBarCounts", "Show bar counts", -149,
         "Show earned and remaining 5% divisions in the bar text. Does not change the segments or detailed hover tooltip.", 18, infoCard)
 
-    local dimensions = AddSection("BAR DIMENSIONS",
-        "Adjust the bar's size, height, and visual scale.", 757, 275)
+    local dimensions = AddSection("BAR APPEARANCE",
+        "Adjust size, scale, and transparency.", 757, 421)
     AddSlider("width", "Width", -68, 300, 1600, 10, " px", dimensions)
     AddSlider("height", "Height", -141, 10, 120, 1, " px", dimensions)
     AddSlider("scale", "Overall UI scale (including text)", -214, 0.5, 3, 0.05, "x", dimensions)
+    AddSlider("barOpacity", "Bar opacity", -287, 10, 100, 5, "%", dimensions)
+    AddSlider("textOpacity", "Text opacity", -360, 10, 100, 5, "%", dimensions)
 
     local reset = CreateFrame("Button", nil, content, "UIPanelButtonTemplate")
     reset:SetSize(186, 28)
-    reset:SetPoint("TOPLEFT", content, "TOPLEFT", 34, -1061)
+    reset:SetPoint("TOPLEFT", content, "TOPLEFT", 34, -1207)
     reset:SetText("Reset position & size")
     reset:SetScript("OnClick", function() addon.ResetPosition(); addon.RefreshOptions() end)
 
@@ -273,7 +275,7 @@ function addon.InitializeOptions()
 
     local footnote = Label(content,
         "Changes apply immediately. Right-click the bar to return to these settings.",
-        34, -1109, "GameFontHighlightSmall")
+        34, -1255, "GameFontHighlightSmall")
     footnote:SetTextColor(0.69, 0.77, 0.86, 1)
 
     -- Attribution stays unobtrusive; version is read from the installed TOC,
@@ -285,7 +287,7 @@ function addon.InitializeOptions()
         version = GetAddOnMetadata(ADDON_NAME, "Version")
     end
     local credit = Label(content, "© 2026 Dezolve Labs  |cff748ba7•|r  Better Forever XP"
-        .. (version and ("  v" .. tostring(version)) or ""), 34, -1137, "GameFontHighlightSmall")
+        .. (version and ("  v" .. tostring(version)) or ""), 34, -1283, "GameFontHighlightSmall")
     credit:SetTextColor(0.59, 0.69, 0.79, 1)
 
     panel.OnRefresh = function()

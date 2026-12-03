@@ -49,13 +49,19 @@ in every mode, and previous hover/permanent choices are migrated. Completion use
 above it. The Blizzard silver arrow is anchored
 directly to the exact pixel-snapped 50% divider.
 
+## New in 2.9.0 — Independent opacity controls
+
+Make the bar as subtle or prominent as you like. Open `/bfxp` or right-click the bar, then find **Bar opacity** and **Text opacity** under **Bar Appearance**. Each slider adjusts independently from 10% to 100%, so you can fade the bar while keeping the numbers readable.
+
+Works with XP and watched Reputation. Changes apply immediately and are saved; both sliders default to 100%, and the detailed hover tooltip remains unaffected.
+
 ## XP and watched Reputation (new in 2.7.0; refined in 2.7.1)
 
 **Left-click** the bar to switch between XP and the faction you're watching in WoW's Reputation panel. Selecting **Show as Experience Bar** for a faction automatically switches the custom bar into its Reputation mode. The bar remembers your mode per character; ordinary reputation gains won't take control away after you switch back to XP.
 
 Reputation uses Blizzard's standing colors and the same metallic 20-segment tube, plus a dedicated tooltip with faction name, standing, progress and remaining reputation. At maximum level, a watched faction can be displayed even when XP is unavailable. No Honor or Gold modes are included.
 
-The updated `/bfxp` settings panel uses scrollable, translucent sections for Display & Interaction, Text & Numbers, and Bar Dimensions. It includes an **Enable XP / Reputation** toggle and a small Dezolve Labs/version footer. All existing quest-gold preview, rested XP, position, resize and text preferences remain.
+The updated `/bfxp` settings panel uses scrollable, translucent sections for Display & Interaction, Text & Numbers, Visible Information, and Bar Appearance. It includes an **Enable XP / Reputation** toggle and a small Dezolve Labs/version footer. All existing quest-gold preview, rested XP, position, resize and text preferences remain.
 
 ## Completed quest XP preview
 
